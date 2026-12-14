@@ -1,0 +1,1 @@
+function e(e){return new Promise(t=>window.setTimeout(()=>{t({kind:e.hasConflict?`conflict`:`saved`,id:e.id})},35))}function t(e,t,n,r,i){return new Promise(a=>window.setTimeout(()=>{let o=Math.max(0,e*n-t);a({primary:Number((o*r).toFixed(1)),secondary:Number((e/(t||1)*100).toFixed(1)),risk:Math.max(0,Math.round(t-e*n)),revision:i})},28))}export{e as n,t};
