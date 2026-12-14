@@ -1,3 +1,34 @@
+# FactoryOS
+
+Production recovery with blocked-order triage and explicit retry outcomes.
+
+**React · TypeScript · Vite** · [Open the independent demo](https://akrambadr99.github.io/FactoryOS/) · Sample data only
+
+![Separate retries from blocked work, desktop](docs/frontend/1360.png)
+
+[Tablet capture](docs/frontend/820.png) · [Mobile capture](docs/frontend/390.png)
+
+## Separate retries from blocked work
+
+Choose Recover orders. Inspect the queue by status. Compare blocked and actionable rows before retrying in the fixture. Return to Reservations.
+
+## My earlier contribution
+
+I separated blocked orders from actionable work. Bulk recovery reports retried, skipped and blocked counts so a partial result stays visible. See 54eece4 in the repository history.
+
+## Interface improvements
+
+The primary link leads to recovery. Material reservations remain adjacent so an operator can investigate a blocker. The prototype covers frontend fixtures only.
+
+The dashboard uses shared page titles, statistics and cards backed by a read model. Native links and a disclosure preserve keyboard behavior. Two-column mobile statistics keep related totals together.
+Changed files: src/features/dashboard/DashboardPage.tsx, src/design-system.css, src/app/router.tsx.
+
+## Reproduce the browser checks
+
+Use the setup instructions below and run the development server at the repository root. Install Chromium with `npx playwright install chromium`. Run `node portfolio-check.cjs http://localhost:5173` with your development origin. The hosted build uses a separate Vite base path. The keyboard checks cover 390, 820 and 1360 px in Chromium. They do not certify screen reader support. Portfolio changes were developed with AI assistance.
+
+---
+
 <p align="center">
   <img src="docs/media/project-banner.svg" alt="FactoryOS — Manufacturing execution and factory operations" width="100%">
 </p>

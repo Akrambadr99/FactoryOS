@@ -14,7 +14,7 @@ if (!entryMatch?.[1]) {
   throw new Error('The production entry script could not be resolved from index.html.')
 }
 
-const entryPath = join(outputDirectory, entryMatch[1])
+const entryPath = join(outputDirectory, entryMatch[1].replace(/^.*?assets\//, 'assets/'))
 const [entry, entryStats] = await Promise.all([
   readFile(entryPath),
   stat(entryPath),
