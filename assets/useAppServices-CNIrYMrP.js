@@ -1,0 +1,1 @@
+import{D as e,E as t,o as n}from"./index-FBNfrEay.js";var r=e(t(),1);function i(){let e=(0,r.useContext)(n);if(!e)throw Error(`App services are unavailable outside AppProviders.`);return e}export{i as t};

@@ -1,0 +1,1 @@
+import{D as e,E as t,t as n}from"./index-FBNfrEay.js";var r=e(t(),1);function i(){let e=(0,r.useContext)(n);if(!e)throw Error(`useWorkbench must be used inside WorkbenchProvider`);return e}export{i as t};
