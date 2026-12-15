@@ -1,0 +1,1 @@
+import{c as e}from"./index-B_bGi9WI.js";var t=e();function n({labels:e,values:n}){return(0,t.jsx)(`section`,{className:`suite-stats`,"aria-label":`Derived operational metrics`,children:e.map((e,r)=>(0,t.jsxs)(`article`,{children:[(0,t.jsx)(`small`,{children:e}),(0,t.jsx)(`strong`,{children:n[r]})]},e))})}export{n as t};
