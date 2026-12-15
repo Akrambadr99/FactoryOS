@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-confusing-void-expression, @typescript-eslint/no-deprecated, react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { product } from '../../product/definition';
 import type { Repository } from '../../workspace/repository';
 import { useAppServices } from '../../application/useAppServices';
@@ -10,8 +11,18 @@ const download = (name: string, body: string, type: string) => { const anchor = 
 export function WorkspacePage() {
     const { repository } = useAppServices();
     const [snapshot, setSnapshot] = useState<Snapshot>(() => repository.read());
-    const [kind, setKind] = useState(product.kinds[0]?.key ?? '');
-    const [selectedId, setSelectedId] = useState(product.seed[0]?.id ?? '');
+    const [params, setParams] = useSearchParams();
+    const requested = params.get('kind');
+    const kind = product.kinds.find(item => item.key === requested)?.key ?? product.kinds[0]?.key ?? '';
+    const chooseKind = (next: string) => {
+        if (next === kind) return;
+        const updated = new URLSearchParams(params);
+        updated.set('kind', next);
+        setParams(updated);
+        setStatus('');
+        setQuery('');
+    };
+    const [selectedId, setSelectedId] = useState(() => snapshot.entities.find(entity => entity.kind === kind)?.id ?? '');
     const [actorId, setActorId] = useState(product.actors[0]?.id ?? '');
     const [query, setQuery] = useState('');
     const [status, setStatus] = useState('');
@@ -38,7 +49,7 @@ export function WorkspacePage() {
     }, [dialog]);
     const definition = product.kinds.find(item => item.key === kind);
     const rows = useMemo(() => queryEntities(snapshot, kind, query, status), [snapshot, kind, query, status]);
-    const selected = snapshot.entities.find(entity => entity.id === selectedId);
+    const selected = rows.find(entity => entity.id === selectedId) ?? rows[0];
     const available = selected ? product.operations.filter(item => item.kind === selected.kind && item.from.includes(selected.status) && item.roles.includes(product.actors.find(actor => actor.id === actorId)?.role ?? '')) : [];
     useEffect(() => {
         if (!rows.some(row => row.id === selectedId))
@@ -104,9 +115,18 @@ export function WorkspacePage() {
         }
     };
     return <div className="app" style={{ '--accent': product.accent } as React.CSSProperties}>
-    <header><div className="brand"><span>{product.name.slice(0, 1)}</span><div><strong>{product.name}</strong><small>{product.description}</small></div></div><label className="actor">Working as<select aria-label="Current actor" value={actorId} onChange={event => setActorId(event.target.value)}>{product.actors.map(actor => <option key={actor.id} value={actor.id}>{actor.name} · {actor.role}</option>)}</select></label></header>
-    <div className="layout"><aside><p>Operations</p>{product.kinds.map(item => <button key={item.key} className={kind === item.key ? 'active' : ''} onClick={() => { setKind(item.key); setStatus(''); }}><span>{item.label}</span><b>{snapshot.entities.filter(entity => entity.kind === item.key).length}</b></button>)}<div className="aside-actions"><button onClick={() => download(product.name + '-backup.json', JSON.stringify(snapshot, null, 2), 'application/json')}>Export backup</button><button onClick={() => importRef.current?.click()}>Restore backup</button><input ref={importRef} hidden type="file" accept="application/json" onChange={event => void importBackup(event)}/></div></aside>
-      <main><section className="hero"><div><small>LIVE WORKSPACE · REVISION {snapshot.revision}</small><h1>{definition?.label}</h1><p>Connected records, guarded commands, durable history.</p></div><button className="primary" onClick={openCreate}>Create {definition?.label.toLowerCase()}</button></section>
+    
+    <div className="layout"><aside><p>Operations</p>{product.kinds.map(item => <button key={item.key} className={kind === item.key ? 'active' : ''} aria-pressed={kind === item.key} onClick={() => chooseKind(item.key)}><span>{item.label}</span><b>{snapshot.entities.filter(entity => entity.kind === item.key).length}</b></button>)}<div className="aside-actions"><button onClick={() => download(product.name + '-backup.json', JSON.stringify(snapshot, null, 2), 'application/json')}>Export backup</button><button onClick={() => importRef.current?.click()}>Restore backup</button><input ref={importRef} hidden type="file" accept="application/json" onChange={event => void importBackup(event)}/></div></aside>
+      <main>
+        <div className="record-context">
+          <label className="category-picker">Record category
+            <select value={kind} onChange={event => chooseKind(event.target.value)}>
+              {product.kinds.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
+            </select>
+          </label>
+          <label className="actor">Working as<select aria-label="Current actor" value={actorId} onChange={event => setActorId(event.target.value)}>{product.actors.map(actor => <option key={actor.id} value={actor.id}>{actor.name} · {actor.role}</option>)}</select></label>
+        </div>
+        <section className="hero"><div><small>LIVE WORKSPACE · REVISION {snapshot.revision}</small><h1>{definition?.label}</h1><p>Connected records, guarded commands, durable history.</p></div><button className="primary" onClick={openCreate}>Create {definition?.label.toLowerCase()}</button></section>
         <section className="metrics">{product.metrics(snapshot.entities).map(metric => <article key={metric.label}><small>{metric.label}</small><strong>{metric.value}</strong></article>)}</section>
         {notice && <p role="status" className="notice">{notice}</p>}
         <section className="workspace"><div className="list"><div className="filters"><input aria-label="Search records" placeholder="Search records…" value={query} onChange={event => setQuery(event.target.value)}/><select aria-label="Filter status" value={status} onChange={event => setStatus(event.target.value)}><option value="">All states</option>{definition?.states.map(item => <option key={item}>{item}</option>)}</select><button title="Export current view" onClick={() => download(kind + '.csv', csv(rows), 'text/csv')}>CSV</button></div>{rows.map(row => <button className={selectedId === row.id ? 'row selected' : 'row'} key={row.id} onClick={() => setSelectedId(row.id)}><span><strong>{row.title}</strong><small>{row.id} · r{row.revision}</small></span><em>{row.status}</em></button>)}{rows.length === 0 && <p className="empty">No records match this view.</p>}</div>

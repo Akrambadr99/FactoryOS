@@ -40,7 +40,11 @@ export function DashboardPage() {
       </details>
       <div className="suite-grid">
         {model.byKind.map((item) => (
-          <Link className="suite-link-card" key={item.kind} to="/operations">
+          <Link
+            className="suite-link-card"
+            key={item.kind}
+            to={`/operations?kind=${encodeURIComponent(item.kind)}`}
+          >
             <b>{item.label}</b>
             <strong>{item.count}</strong>
             <small>{item.active} active records</small>

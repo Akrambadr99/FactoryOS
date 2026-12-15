@@ -27,6 +27,28 @@ module.exports = async function check(page, base, n, dir) {
     });
     console.log(n, width, extent);
     assert(extent <= width);
+    const cards = page.locator(".suite-link-card");
+    const destinations = await cards.evaluateAll(items => items.map(item => item.href));
+    assert.equal(new Set(destinations).size, destinations.length);
+    const chosen = cards.nth(1);
+    const title = await chosen.locator("b").innerText();
+    await chosen.press("Enter");
+    const heading = page.getByRole("heading", { name:title,exact:true });
+    await heading.waitFor();
+    await page.reload();
+    await heading.waitFor();
+    const other = page.locator('aside button[aria-pressed="false"]').first();
+    const picker = page.getByRole("combobox",{name:/Record category/});
+    if (width <= 900) {
+      await picker.selectOption({index:0});
+    } else {
+      await other.click();
+    }
+    await heading.waitFor({state:"hidden"});
+    await page.goBack();
+    await heading.waitFor();
+    assert(await page.evaluate(()=>globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth));
+    await page.goto(base + "/");
     {
       for (let i = 0; i < 3; i++) {
         const link = page.locator(".quick-actions a").nth(i);
